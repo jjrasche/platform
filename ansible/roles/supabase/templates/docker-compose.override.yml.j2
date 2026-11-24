@@ -19,6 +19,31 @@ services:
       - frontend
 
 {% endfor %}
+{# A tenant with a `chat` stanza also runs a model-backed chat service. The frontend container
+   proxies its /chat/api path to this service by name on the frontend network. The key arrives
+   through the .env variable the stanza names, never from the image. #}
+{% for tenant in tenants if tenant.chat is defined %}
+  chat-{{ tenant.name }}:
+    image: ghcr.io/jjrasche/{{ tenant.repo }}-chat:latest
+{% if tenant.delivery | default('registry') != 'registry' %}
+    pull_policy: never
+{% endif %}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      GROQ_API_KEY: ${{ '{' }}{{ tenant.chat.key_env }}{{ '}' }}
+    volumes:
+      - chat_{{ tenant.name | replace('-', '_') }}_state:/var/lib/land-chat
+    networks:
+      - frontend
+
+{% endfor %}
   gitea:
     image: gitea/gitea:1.25.2
     restart: unless-stopped
@@ -332,6 +357,9 @@ networks:
   frontend:
 
 volumes:
+{% for tenant in tenants if tenant.chat is defined %}
+  chat_{{ tenant.name | replace('-', '_') }}_state:
+{% endfor %}
   gatus_data:
   gitea_data:
   pomerium_data:

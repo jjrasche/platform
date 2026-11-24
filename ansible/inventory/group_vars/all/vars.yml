@@ -156,6 +156,11 @@ tenants:
     # invite IS the grant). Add allowed_emails here only to narrow further.
     gated: true
     delivery: ssh
+    # The land conversation: a model-backed chat service beside the static container,
+    # holding the Groq key from the vault. Caddy in the frontend container proxies
+    # /chat/api/* to chat-common-ground:8080.
+    chat:
+      key_env: CG_GROQ_API_KEY
 
   # dungeon-master uses the shared `postgres` DB (per D13) for cross-schema
   # FKs to auth.users — no per-tenant database is created.

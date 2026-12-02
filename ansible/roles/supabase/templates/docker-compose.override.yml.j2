@@ -1,8 +1,11 @@
 services:
 {% for tenant in tenants if tenant.name != 'dungeon-master' and tenant.domain is defined %}
   frontend-{{ tenant.name }}:
-    image: ghcr.io/jjrasche/{{ tenant.repo }}:latest
-{% if tenant.delivery | default('registry') == 'ssh' %}
+    image: {{ tenant.image | default('ghcr.io/jjrasche/' ~ tenant.repo ~ ':latest') }}
+{% if tenant.user is defined %}
+    user: "{{ tenant.user }}"
+{% endif %}
+{% if tenant.delivery | default('registry') =='ssh' %}
     pull_policy: never
 {% endif %}
     restart: unless-stopped
@@ -15,6 +18,10 @@ services:
       - /tmp
       - /var/cache/caddy
       - /var/run
+{% if tenant.data_dir is defined %}
+    volumes:
+      - {{ tenant.data_dir }}:/data:ro
+{% endif %}
     networks:
       - frontend
 

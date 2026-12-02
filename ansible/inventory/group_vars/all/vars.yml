@@ -162,6 +162,18 @@ tenants:
     chat:
       key_env: CG_GROQ_API_KEY
 
+  # prosperity: a local server image (JVM, port 8080) with its data bind-mounted
+  # read-only at /data. No database and no SQL, so no `database` key. The image is
+  # pinned by id and loaded onto the box over ssh, never pulled.
+  - name: prosperity
+    domain: prosperity.jimr.fyi
+    gated: true
+    delivery: ssh
+    image: prosperity@sha256:a73c2734aa8c7f85efbce877cfd9b625495cdaa49f323b95ea0e19b8da6c53d8
+    port: 8080
+    data_dir: /srv/prosperity/data
+    user: "1000:1000"
+
   # dungeon-master uses the shared `postgres` DB (per D13) for cross-schema
   # FKs to auth.users — no per-tenant database is created.
   # The container itself self-deploys via dungeon-master's GitHub Actions

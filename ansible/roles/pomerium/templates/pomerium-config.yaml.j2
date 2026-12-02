@@ -146,7 +146,7 @@ routes:
   # ---- Tenant frontends (public-at-gateway; Phase 2 will gate per-tenant) ----
 {% for tenant in tenants if tenant.name != 'dungeon-master' and tenant.domain is defined %}
   - from: https://{{ tenant.domain }}
-    to: http://frontend-{{ tenant.name }}:80
+    to: http://frontend-{{ tenant.name }}:{{ tenant.port | default(80) }}
 {% if tenant.gated | default(false) %}
     pass_identity_headers: true
     policy:

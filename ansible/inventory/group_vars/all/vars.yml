@@ -169,7 +169,7 @@ tenants:
     domain: prosperity.jimr.fyi
     gated: true
     delivery: ssh
-    image: prosperity@sha256:a73c2734aa8c7f85efbce877cfd9b625495cdaa49f323b95ea0e19b8da6c53d8
+    image: prosperity@sha256:3d5feb22e021c4acd2addd25fd717d58059c41cb3e45be1eda41dd8dd7070d84
     port: 8080
     data_dir: /srv/prosperity/data
     user: "1000:1000"

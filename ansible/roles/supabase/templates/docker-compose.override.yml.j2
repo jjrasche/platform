@@ -1,7 +1,7 @@
 services:
 {% for tenant in tenants if tenant.name != 'dungeon-master' and tenant.domain is defined %}
   frontend-{{ tenant.name }}:
-    image: {{ tenant.image | default('ghcr.io/jjrasche/' ~ tenant.repo ~ ':latest') }}
+    image: {{ tenant.image if tenant.image is defined else 'ghcr.io/jjrasche/' ~ tenant.repo ~ ':latest' }}
 {% if tenant.user is defined %}
     user: "{{ tenant.user }}"
 {% endif %}

@@ -163,11 +163,14 @@ tenants:
       key_env: CG_GROQ_API_KEY
 
   # prosperity: a local server image (JVM, port 8080) with its data bind-mounted
-  # read-only at /data. No database and no SQL, so no `database` key. The image is
-  # pinned by id and loaded onto the box over ssh, never pulled.
+  # read-only at /data. No database and no SQL, so no `database` key. The image is the
+  # local tag prosperity:deployed, loaded onto the box over ssh, never pulled. Private
+  # financial data: one account only, never the invite-wide gate.
   - name: prosperity
     domain: prosperity.jimr.fyi
     gated: true
+    allowed_emails:
+      - jimjrasche@gmail.com
     delivery: ssh
     image: prosperity:deployed
     port: 8080

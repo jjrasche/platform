@@ -322,8 +322,11 @@ async function handleAuthorize(sb, session, overrideAuthId) {
   // GET handler auto-approves and returns {redirect_url:"..."}. Status flips
   // pending → approved server-side; calling POST /consent after that yields
   // 400 "authorization request cannot be processed". Honor the redirect.
+  // Only redirect_url means approved: a pending authorization's details also
+  // carry the client's registered redirect_uri, which is the bare callback with
+  // no code, so following it sent every first-time account to a 400.
   const bindBody = await bindResponse.json().catch(() => ({}));
-  const bindRedirect = bindBody.redirect_url || bindBody.redirect_to || bindBody.redirect_uri;
+  const bindRedirect = bindBody.redirect_url || bindBody.redirect_to;
   if (bindRedirect) {
     window.location.href = bindRedirect;
     return;

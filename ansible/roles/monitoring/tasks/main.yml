@@ -12,3 +12,22 @@
     src: gatus-config.yml.j2
     dest: /opt/gatus/config.yaml
     mode: "0600"
+
+# config.yaml is a single-file bind mount, and the template replaces the file (a new inode), so the
+# running container keeps reading the old one until it restarts. Compare times rather than trusting
+# `changed`: a converge that wrote the file earlier and never restarted is caught on the next run.
+- name: Read whether Gatus started before its config was last written
+  shell: |
+    started=$(date -d "$(docker inspect -f '{% raw %}{{.State.StartedAt}}{% endraw %}' supabase-gatus-1)" +%s)
+    edited=$(stat -c %Y /opt/gatus/config.yaml)
+    if [ "$edited" -gt "$started" ]; then echo stale; else echo current; fi
+  register: gatus_freshness
+  changed_when: false
+  check_mode: false
+
+- name: Restart Gatus so it reads the config it was given
+  community.docker.docker_compose_v2:
+    project_src: "{{ supabase_dir }}"
+    services: [gatus]
+    state: restarted
+  when: gatus_freshness.stdout == "stale"

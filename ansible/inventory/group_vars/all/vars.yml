@@ -10,6 +10,13 @@ backup_dir: /opt/backups
 backup_bucket: jmr-backups
 app_distribution_domain: apps.jimr.fyi
 monitoring_domain: status.jimr.fyi
+# Machines Gatus watches from off the box, so a freeze is seen by something other than the frozen
+# machine. The gamebox's own `up` read 1 through every crash (toy audit 2026-12-06). A TCP connect to
+# ssh over the tailnet; vps1 cannot reach the gamebox LAN.
+watched_hosts:
+  - name: gamebox
+    address: 100.72.200.6
+    port: 22
 auth_domain: auth.jimr.fyi
 gitea_domain: git.jimr.fyi
 

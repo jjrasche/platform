@@ -64,6 +64,19 @@ endpoints:
       - type: discord
 {% endif %}
 
+{% for host in watched_hosts | default([]) %}
+  - name: "{{ host.name }} reachable"
+    group: machines
+    url: "tcp://{{ host.address }}:{{ host.port }}"
+    interval: 1m
+    conditions:
+      - "[CONNECTED] == true"
+{% if vault_gatus_discord_webhook is defined %}
+    alerts:
+      - type: discord
+{% endif %}
+
+{% endfor %}
 {% for tenant in tenants %}
 {% if tenant.apps is defined %}
 {% for app in tenant.apps %}

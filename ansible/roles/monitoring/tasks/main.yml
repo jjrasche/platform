@@ -27,7 +27,7 @@
 
 - name: Restart Gatus so it reads the config it was given
   community.docker.docker_compose_v2:
-    project_src: "{{ supabase_dir }}"
+    project_src: "{{ supabase_dir }}/docker"
     services: [gatus]
     state: restarted
   when: gatus_freshness.stdout == "stale"

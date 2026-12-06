@@ -14,7 +14,8 @@ alerting:
 {% endif %}
 
 endpoints:
-{% for tenant in tenants %}
+{# A tenant with no domain (agent-platform only distributes an APK) has no frontend to watch. #}
+{% for tenant in tenants if tenant.domain is defined %}
   - name: "{{ tenant.name }} frontend"
     group: frontends
     url: "https://{{ tenant.domain }}"
